@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F172A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AASmartWallet">
+<meta name="description" content="Smart Financial Assistant for Kost Students">
+<title>AASmartWallet</title>
+<link rel="manifest" id="manifest-placeholder">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --navy:#0F172A;--emerald:#10B981;--em-dark:#059669;--em-light:#D1FAE5;
+  --white:#FFFFFF;--gray:#F1F5F9;--gray-mid:#94A3B8;--gray-dark:#475569;
+  --red:#EF4444;--red-light:#FEE2E2;--amber:#F59E0B;--amber-light:#FEF3C7;
+  --blue:#3B82F6;--blue-light:#EFF6FF;--purple:#8B5CF6;
+  --bottom-nav-h:64px;--topbar-h:56px;--notif-h:36px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+body{font-family:'Poppins',sans-serif;background:var(--gray);color:var(--navy);overflow-x:hidden;min-height:100vh;min-height:100dvh}
+input,select,textarea,button{font-family:'Poppins',sans-serif}
+button{cursor:pointer;border:none;background:none}
+input,select,textarea{outline:none;font-size:16px/* prevent zoom on iOS */}
+img{max-width:100%}
+
+/* ── SPLASH ── */
+#splash{position:fixed;inset:0;background:linear-gradient(135deg,var(--navy) 0%,#1E3A5F 50%,#064E3B 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .logo{font-size:64px;margin-bottom:16px;animation:pulse 2s infinite}
+#splash h1{font-size:28px;font-weight:700;color:#fff;letter-spacing:-1px}
+#splash p{font-size:13px;color:rgba(255,255,255,.6);margin-top:8px}
+#splash .loader{margin-top:32px;width:40px;height:4px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+#splash .loader-bar{height:100%;background:var(--emerald);border-radius:99px;animation:load 1.5s ease forwards}
+@keyframes load{from{width:0}to{width:100%}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;min-height:100dvh}
+.screen.active{display:flex;flex-direction:column}
+
+/* ── LOGIN ── */
+#login-screen{background:var(--navy)}
+.login-hero{background:linear-gradient(135deg,var(--navy),#1E3A5F 50%,#064E3B);padding:48px 32px 32px;text-align:center;color:#fff;position:relative;overflow:hidden;flex-shrink:0}
+.login-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;background:rgba(16,185,129,.08)}
+.login-hero::after{content:'';position:absolute;bottom:-20px;left:-20px;width:100px;height:100px;border-radius:50%;background:rgba(59,130,246,.08)}
+.login-hero .icon{font-size:52px;margin-bottom:12px}
+.login-hero h1{font-size:26px;font-weight:700;letter-spacing:-1px}
+.login-hero p{font-size:12px;opacity:.7;margin-top:6px;line-height:1.6}
+.login-features{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;position:relative;z-index:1}
+.login-features div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px;text-align:center;font-size:11px;opacity:.9}
+.login-features div span{display:block;font-size:20px;margin-bottom:4px}
+.login-form{background:#fff;flex:1;border-radius:24px 24px 0 0;padding:28px 24px;overflow-y:auto;margin-top:-16px}
+.login-form h2{font-size:22px;font-weight:700;margin-bottom:4px}
+.login-form .sub{font-size:12px;color:var(--gray-mid);margin-bottom:20px}
+.field{margin-bottom:14px}
+.field label{font-size:12px;font-weight:500;color:var(--navy);display:block;margin-bottom:6px}
+.field-wrap{position:relative}
+.field input{width:100%;padding:13px 14px;border:1.5px solid var(--gray);border-radius:10px;font-size:15px;color:var(--navy);transition:border-color .2s;background:#fff}
+.field input:focus{border-color:var(--emerald)}
+.field input.err{border-color:var(--red)}
+.field .err-msg{font-size:11px;color:var(--red);margin-top:4px}
+.field .eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:18px;background:none;border:none;cursor:pointer}
+.btn-primary{width:100%;padding:14px;background:var(--emerald);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s;margin-top:4px}
+.btn-primary:active{background:var(--em-dark);transform:scale(.98)}
+.divider{text-align:center;margin:14px 0;font-size:12px;color:var(--gray-mid)}
+.btn-google{width:100%;padding:12px;background:#fff;color:var(--navy);border:1.5px solid var(--gray);border-radius:12px;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px}
+.switch-link{text-align:center;font-size:13px;margin-top:16px;color:var(--gray-dark)}
+.switch-link span{color:var(--emerald);font-weight:600;cursor:pointer}
+
+/* ── APP LAYOUT ── */
+#app-screen{background:var(--gray)}
+.topbar{background:#fff;height:var(--topbar-h);display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-shadow:0 1px 0 #e2e8f0;flex-shrink:0;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.topbar-logo{font-size:20px;font-weight:700;color:var(--navy)}
+.topbar-right{display:flex;align-items:center;gap:10px;cursor:pointer}
+.topbar-name{font-size:12px;font-weight:600;color:var(--navy);text-align:right}
+.topbar-email{font-size:10px;color:var(--gray-mid);text-align:right}
+.avatar-circle{width:36px;height:36px;border-radius:50%;background:var(--emerald);border:2px solid var(--em-dark);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;flex-shrink:0;overflow:hidden}
+.avatar-circle img{width:100%;height:100%;object-fit:cover}
+.notif-bar{background:linear-gradient(90deg,var(--navy),#1E3A5F);height:var(--notif-h);display:flex;align-items:center;padding:0 16px;gap:12px;overflow-x:auto;flex-shrink:0;scrollbar-width:none}
+.notif-bar::-webkit-scrollbar{display:none}
+.notif-item{font-size:11px;color:rgba(255,255,255,.85);white-space:nowrap;padding:0 8px;border-right:1px solid rgba(255,255,255,.15);flex-shrink:0}
+.page-content{flex:1;overflow-y:auto;padding:16px 16px calc(var(--bottom-nav-h) + var(--safe-bottom) + 16px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:calc(var(--bottom-nav-h) + var(--safe-bottom));padding-bottom:var(--safe-bottom);background:#fff;border-top:1px solid #e2e8f0;display:flex;z-index:200;box-shadow:0 -2px 12px rgba(0,0,0,.06)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;transition:background .1s;padding:6px 2px;-webkit-tap-highlight-color:transparent}
+.nav-item:active{background:var(--gray)}
+.nav-icon{font-size:22px;line-height:1}
+.nav-label{font-size:9px;color:var(--gray-mid);font-weight:500;transition:color .1s}
+.nav-item.active .nav-label{color:var(--emerald);font-weight:600}
+.nav-item.active .nav-icon{filter:drop-shadow(0 0 4px rgba(16,185,129,.4))}
+
+/* ── CARDS & COMPONENTS ── */
+.card{background:#fff;border-radius:14px;border:1px solid #e2e8f0;padding:16px;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat-card{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:12px}
+.stat-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:8px}
+.stat-label{font-size:10px;color:var(--gray-mid);line-height:1.3;margin-bottom:4px}
+.stat-val{font-size:16px;font-weight:700}
+.progress-bar{background:#e2e8f0;border-radius:99px;height:6px;overflow:hidden;margin:6px 0}
+.progress-fill{height:100%;border-radius:99px;transition:width .6s ease}
+.badge-pill{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:600}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.btn-sm{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s}
+.btn-sm:active{transform:scale(.97)}
+.btn-emerald{background:var(--emerald);color:#fff;border:none}
+.btn-gray{background:var(--gray);color:var(--navy);border:none}
+.btn-red{background:var(--red);color:#fff;border:none}
+.filter-pill{padding:6px 14px;border-radius:99px;font-size:12px;cursor:pointer;font-weight:400;transition:all .15s;border:1px solid var(--gray)}
+.filter-pill.active{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
+.trx-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--gray)}
+.trx-item:last-child{border-bottom:none}
+.trx-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.trx-body{flex:1;min-width:0}
+.trx-cat{font-size:13px;font-weight:600;color:var(--navy)}
+.trx-note{font-size:11px;color:var(--gray-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trx-amount{font-size:13px;font-weight:700;text-align:right;flex-shrink:0}
+.trx-del{font-size:10px;color:var(--gray-mid);background:none;border:none;cursor:pointer;display:block;margin-top:2px}
+.form-group{margin-bottom:12px}
+.form-group label{font-size:12px;color:var(--gray-dark);display:block;margin-bottom:5px;font-weight:500}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 13px;border:1.5px solid var(--gray);border-radius:10px;font-size:15px;color:var(--navy);background:#fff;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--emerald)}
+.alert-box{border-radius:10px;padding:12px;margin-bottom:12px}
+.alert-amber{background:var(--amber-light);border:1px solid var(--amber)}
+.alert-red{background:var(--red-light);border:1px solid var(--red)}
+
+/* ── CHAT ── */
+.chat-wrap{background:#fff;border-radius:14px;border:1px solid #e2e8f0;display:flex;flex-direction:column;height:calc(100vh - var(--topbar-h) - var(--notif-h) - var(--bottom-nav-h) - 32px - 60px)}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.msg-row{display:flex;align-items:flex-start;gap:8px}
+.msg-row.user{flex-direction:row-reverse}
+.msg-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.msg-bubble{max-width:78%;border-radius:12px;padding:10px 13px;font-size:13px;line-height:1.6;white-space:pre-wrap}
+.msg-bubble.ai{background:var(--gray);border-radius:4px 12px 12px 12px;color:var(--navy)}
+.msg-bubble.user{background:var(--navy);border-radius:12px 4px 12px 12px;color:#fff}
+.chat-quick{padding:10px 12px;border-top:1px solid var(--gray);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.chat-quick::-webkit-scrollbar{display:none}
+.quick-btn{white-space:nowrap;padding:6px 12px;background:var(--em-light);color:var(--em-dark);border:none;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0}
+.chat-input-row{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--gray);flex-shrink:0}
+.chat-input-row input{flex:1;padding:10px 13px;border:1.5px solid var(--gray);border-radius:10px;font-size:15px}
+.chat-input-row button{padding:10px 16px;background:var(--emerald);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600}
+
+/* ── PROFILE ── */
+.profile-hero{background:linear-gradient(135deg,var(--navy),#1E3A5F 50%,#064E3B);border-radius:16px;padding:20px;margin-bottom:-40px;position:relative;overflow:hidden}
+.profile-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:130px;height:130px;border-radius:50%;background:rgba(16,185,129,.08)}
+.profile-card{background:#fff;border-radius:16px;border:1px solid #e2e8f0;padding:20px;position:relative;z-index:1;margin-bottom:12px}
+.avatar-big{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--emerald),var(--blue));border:3px solid var(--emerald);display:flex;align-items:center;justify-content:center;font-size:32px;color:#fff;font-weight:700;overflow:hidden;flex-shrink:0}
+.avatar-big img{width:100%;height:100%;object-fit:cover}
+.avatar-edit-btn{position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px}
+.health-score{background:linear-gradient(135deg,var(--em-light),var(--blue-light));border-radius:12px;padding:14px;text-align:center;margin-top:12px}
+.badge-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--gray);margin-bottom:8px;transition:all .2s}
+.badge-row.earned{background:var(--em-light);border-color:var(--emerald)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:500;padding:0}
+.modal-sheet{background:#fff;border-radius:20px 20px 0 0;padding:24px 20px calc(24px + var(--safe-bottom));width:100%;max-height:92vh;overflow-y:auto;animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:#e2e8f0;border-radius:99px;margin:0 auto 20px}
+.modal-title{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:16px}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:calc(var(--bottom-nav-h) + var(--safe-bottom) + 16px);right:16px;width:52px;height:52px;border-radius:50%;background:var(--emerald);color:#fff;border:none;font-size:24px;box-shadow:0 4px 16px rgba(16,185,129,.45);display:flex;align-items:center;justify-content:center;z-index:150;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.fab:active{transform:scale(.92);box-shadow:0 2px 8px rgba(16,185,129,.3)}
+
+/* ── DONUT SVG ── */
+.donut-wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cat-legend{display:flex;flex-direction:column;gap:6px;flex:1;min-width:120px}
+.cat-leg-item{display:flex;align-items:center;gap:6px;font-size:11px}
+.cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ── SCROLLBAR HIDE ── */
+.page-content::-webkit-scrollbar,.chat-msgs::-webkit-scrollbar{display:none}
+.page-content,.chat-msgs{scrollbar-width:none}
+
+/* ── UTILITY ── */
+.text-emerald{color:var(--emerald)}.text-red{color:var(--red)}.text-blue{color:var(--blue)}.text-purple{color:var(--purple)}.text-gray{color:var(--gray-mid)}
+.fw-700{font-weight:700}.fw-600{font-weight:600}.fw-500{font-weight:500}
+.f-10{font-size:10px}.f-11{font-size:11px}.f-12{font-size:12px}.f-13{font-size:13px}.f-14{font-size:14px}.f-16{font-size:16px}.f-18{font-size:18px}.f-20{font-size:20px}.f-22{font-size:22px}
+.mb-4{margin-bottom:4px}.mb-8{margin-bottom:8px}.mb-12{margin-bottom:12px}.mb-16{margin-bottom:16px}
+.mt-8{margin-top:8px}.mt-12{margin-top:12px}
+.flex{display:flex}.flex-center{align-items:center}.gap-6{gap:6px}.gap-8{gap:8px}.gap-10{gap:10px}.gap-12{gap:12px}
+.justify-between{justify-content:space-between}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="logo">💼</div>
+  <h1>AASmartWallet</h1>
+  <p>Smart Financial Assistant</p>
+  <div class="loader"><div class="loader-bar"></div></div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" class="screen">
+  <div class="login-hero">
+    <div class="icon">💼</div>
+    <h1>AASmartWallet</h1>
+    <p>Kelola keuangan kost-mu dengan cerdas<br>dan bebas boncos! 🚀</p>
+    <div class="login-features">
+      <div><span>💰</span>Catat Transaksi</div>
+      <div><span>📊</span>Lihat Grafik</div>
+      <div><span>🤖</span>AI Advisor</div>
+      <div><span>🎯</span>Target Tabungan</div>
+    </div>
+  </div>
+  <div class="login-form">
+    <h2 id="auth-title">Selamat Datang!</h2>
+    <p class="sub" id="auth-sub">Masuk dan pantau keuanganmu hari ini</p>
+    <div id="field-name" class="field hidden">
+      <label>Nama Lengkap</label>
+      <input type="text" id="inp-name" placeholder="Nama lengkap kamu">
+      <div class="err-msg hidden" id="err-name"></div>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="inp-email" placeholder="email@domain.com" inputmode="email">
+      <div class="err-msg hidden" id="err-email"></div>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <div class="field-wrap">
+        <input type="password" id="inp-pass" placeholder="Min. 8 karakter">
+        <button class="eye-btn" onclick="togglePass('inp-pass',this)">👁️</button>
+      </div>
+      <div class="err-msg hidden" id="err-pass"></div>
+    </div>
+    <div id="field-confirm" class="field hidden">
+      <label>Konfirmasi Password</label>
+      <div class="field-wrap">
+        <input type="password" id="inp-confirm" placeholder="Ulangi password">
+        <button class="eye-btn" onclick="togglePass('inp-confirm',this)">👁️</button>
+      </div>
+      <div class="err-msg hidden" id="err-confirm"></div>
+    </div>
+    <button class="btn-primary" id="auth-btn" onclick="submitAuth()">Masuk</button>
+    <div class="divider">atau</div>
+    <button class="btn-google" onclick="alert('Login Google tersedia di versi production dengan Firebase Auth 🔥')">🇬 Masuk dengan Google</button>
+    <p class="switch-link">
+      <span id="switch-text">Belum punya akun? </span>
+      <span id="switch-link" onclick="toggleAuthMode()">Daftar gratis</span>
+    </p>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="app-screen" class="screen">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span style="font-size:22px">💼</span>
+      <span class="topbar-logo">AASmartWallet</span>
+    </div>
+    <div class="topbar-right" onclick="navTo('profile')">
+      <div style="text-align:right">
+        <div class="topbar-name" id="tb-name">User</div>
+        <div class="topbar-email" id="tb-email">user@email.com</div>
+      </div>
+      <div class="avatar-circle" id="tb-avatar">U</div>
+    </div>
+  </div>
+
+  <!-- NOTIF BAR -->
+  <div class="notif-bar" id="notif-bar"></div>
+
+  <!-- PAGE CONTENT -->
+  <div class="page-content" id="page-content"></div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <div class="nav-item active" data-page="dashboard" onclick="navTo('dashboard')">
+      <div class="nav-icon">🏠</div><div class="nav-label">Home</div>
+    </div>
+    <div class="nav-item" data-page="transactions" onclick="navTo('transactions')">
+      <div class="nav-icon">💸</div><div class="nav-label">Transaksi</div>
+    </div>
+    <div class="nav-item" data-page="budget" onclick="navTo('budget')">
+      <div class="nav-icon">🎯</div><div class="nav-label">Budget</div>
+    </div>
+    <div class="nav-item" data-page="savings" onclick="navTo('savings')">
+      <div class="nav-icon">🐷</div><div class="nav-label">Tabungan</div>
+    </div>
+    <div class="nav-item" data-page="ai" onclick="navTo('ai')">
+      <div class="nav-icon">🤖</div><div class="nav-label">AI</div>
+    </div>
+    <div class="nav-item" data-page="more" onclick="navTo('more')">
+      <div class="nav-icon">☰</div><div class="nav-label">Menu</div>
+    </div>
+  </nav>
+</div>
+
+<!-- MODAL SHEET -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-sheet" id="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA & STATE
+// ═══════════════════════════════════════════════
+const COLORS_D = ["#10B981","#3B82F6","#F59E0B","#EF4444","#8B5CF6","#EC4899","#14B8A6","#F97316","#6366F1"];
+const EXP_CATS = ["Makan","Jajan","Nongkrong","Transportasi","Kos","Pulsa/Internet","Belanja","Hiburan","Lainnya"];
+const INC_CATS = ["Gaji","Uang Orang Tua","Bonus","Freelance"];
+const ICONS = {Makan:"🍽️",Jajan:"🧋",Nongkrong:"☕",Transportasi:"🚗",Kos:"🏠","Pulsa/Internet":"📱",Belanja:"🛍️",Hiburan:"🎮",Lainnya:"📦",Gaji:"💼","Uang Orang Tua":"❤️",Bonus:"🎁",Freelance:"💻"};
+
+const DEF_TRX = [
+  {id:1,date:"2025-05-01",type:"income",category:"Uang Orang Tua",amount:1500000,note:"Transfer bulan Mei"},
+  {id:2,date:"2025-05-02",type:"expense",category:"Kos",amount:800000,note:"Bayar kos"},
+  {id:3,date:"2025-05-03",type:"expense",category:"Makan",amount:45000,note:"Sarapan + makan siang"},
+  {id:4,date:"2025-05-04",type:"expense",category:"Nongkrong",amount:85000,note:"Kopi sama temen"},
+  {id:5,date:"2025-05-05",type:"income",category:"Freelance",amount:350000,note:"Desain logo"},
+  {id:6,date:"2025-05-06",type:"expense",category:"Transportasi",amount:25000,note:"Ojek online"},
+  {id:7,date:"2025-05-07",type:"expense",category:"Belanja",amount:120000,note:"Kebutuhan mandi"},
+  {id:8,date:"2025-05-08",type:"expense",category:"Jajan",amount:55000,note:"Boba + snack"},
+  {id:9,date:"2025-05-09",type:"expense",category:"Hiburan",amount:150000,note:"Nonton bioskop"},
+  {id:10,date:"2025-05-10",type:"expense",category:"Pulsa/Internet",amount:75000,note:"Paket data"},
+];
+const DEF_BUDGETS = {Makan:500000,Jajan:200000,Nongkrong:200000,Transportasi:150000,Kos:800000,"Pulsa/Internet":100000,Belanja:300000,Hiburan:200000,Lainnya:100000};
+const DEF_SAVINGS = [
+  {id:1,name:"Laptop Baru",target:8000000,current:2000000,deadline:"2025-12-31"},
+  {id:2,name:"Dana Darurat",target:5000000,current:1500000,deadline:"2025-09-30"},
+];
+
+function loadState(){
+  try {
+    return {
+      user: JSON.parse(localStorage.getItem('aasw_user')||'null'),
+      trx: JSON.parse(localStorage.getItem('aasw_trx')||'null') || DEF_TRX,
+      budgets: JSON.parse(localStorage.getItem('aasw_budgets')||'null') || DEF_BUDGETS,
+      savings: JSON.parse(localStorage.getItem('aasw_savings')||'null') || DEF_SAVINGS,
+      nextId: parseInt(localStorage.getItem('aasw_nextid')||'100'),
+    };
+  } catch(e){ return {user:null,trx:DEF_TRX,budgets:DEF_BUDGETS,savings:DEF_SAVINGS,nextId:100}; }
+}
+
+let S = loadState();
+
+function save(key,val){
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){}
+}
+function saveAll(){
+  save('aasw_trx', S.trx);
+  save('aasw_budgets', S.budgets);
+  save('aasw_savings', S.savings);
+  save('aasw_nextid', S.nextId);
+}
+function saveUser(){ save('aasw_user', S.user); }
+
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+function fmt(n){
+  return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',minimumFractionDigits:0}).format(n);
+}
+function fmtS(n){
+  const a=Math.abs(n);
+  if(a>=1e9) return 'Rp'+(n/1e9).toFixed(1)+'M';
+  if(a>=1e6) return 'Rp'+(n/1e6).toFixed(1)+'Jt';
+  if(a>=1000) return 'Rp'+(n/1000).toFixed(0)+'Rb';
+  return fmt(n);
+}
+function catTotals(trx){
+  const t={};
+  trx.filter(x=>x.type==='expense').forEach(x=>{t[x.category]=(t[x.category]||0)+x.amount;});
+  return t;
+}
+function h(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ═══════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════
+let isRegMode = false;
+
+function toggleAuthMode(){
+  isRegMode = !isRegMode;
+  document.getElementById('auth-title').textContent = isRegMode ? 'Daftar Akun' : 'Selamat Datang!';
+  document.getElementById('auth-sub').textContent = isRegMode ? 'Buat akun untuk mulai kelola keuanganmu' : 'Masuk dan pantau keuanganmu hari ini';
+  document.getElementById('auth-btn').textContent = isRegMode ? 'Daftar Sekarang' : 'Masuk';
+  document.getElementById('switch-text').textContent = isRegMode ? 'Sudah punya akun? ' : 'Belum punya akun? ';
+  document.getElementById('switch-link').textContent = isRegMode ? 'Masuk' : 'Daftar gratis';
+  document.getElementById('field-name').classList.toggle('hidden', !isRegMode);
+  document.getElementById('field-confirm').classList.toggle('hidden', !isRegMode);
+  ['err-name','err-email','err-pass','err-confirm'].forEach(id=>{ const el=document.getElementById(id); el.classList.add('hidden'); el.textContent=''; });
+}
+
+function showErr(id,msg){ const el=document.getElementById(id); el.textContent=msg; el.classList.remove('hidden'); }
+function hideErr(id){ const el=document.getElementById(id); el.classList.add('hidden'); }
+
+function submitAuth(){
+  const name=document.getElementById('inp-name').value.trim();
+  const email=document.getElementById('inp-email').value.trim();
+  const pass=document.getElementById('inp-pass').value;
+  const confirm=document.getElementById('inp-confirm').value;
+  let valid=true;
+  ['err-name','err-email','err-pass','err-confirm'].forEach(id=>hideErr(id));
+  if(isRegMode && !name){showErr('err-name','Nama wajib diisi');valid=false;}
+  if(!/^[^@]+@[^@]+\.[^@]+$/.test(email)){showErr('err-email','Email tidak valid');valid=false;}
+  if(pass.length<8){showErr('err-pass','Password minimal 8 karakter');valid=false;}
+  if(isRegMode && pass!==confirm){showErr('err-confirm','Password tidak sama');valid=false;}
+  if(!valid) return;
+  S.user = {name:name||'Kost Student',email,avatar:null,bio:'',kampus:'',kota:'',motto:''};
+  saveUser();
+  launchApp();
+}
+
+function togglePass(inputId,btn){
+  const inp=document.getElementById(inputId);
+  if(inp.type==='password'){inp.type='text';btn.textContent='🙈';}
+  else{inp.type='password';btn.textContent='👁️';}
+}
+
+// ═══════════════════════════════════════════════
+// APP LAUNCH
+// ═══════════════════════════════════════════════
+let currentPage = 'dashboard';
+let chatMessages = [{role:'assistant',content:'Halo! Aku adalah AI Financial Advisor kamu 🤖💚\n\nAku bisa menganalisis kondisi keuanganmu, memberikan tips hemat, deteksi pemborosan, dan motivasi. Ketuk tombol di bawah atau tanyakan apa saja!'}];
+
+function launchApp(){
+  document.getElementById('login-screen').classList.remove('active');
+  document.getElementById('app-screen').classList.add('active');
+  updateTopbar();
+  updateNotifBar();
+  renderPage('dashboard');
+}
+
+function updateTopbar(){
+  const u=S.user;
+  document.getElementById('tb-name').textContent=u.name||'Kost Student';
+  document.getElementById('tb-email').textContent=u.email||'';
+  const av=document.getElementById('tb-avatar');
+  if(u.avatar&&u.avatar.startsWith('data:')){
+    av.innerHTML=`<img src="${u.avatar}" alt="avatar">`;
+    av.style.fontSize='';
+  } else if(u.avatar){
+    av.textContent=u.avatar;av.style.fontSize='20px';
+  } else {
+    av.textContent=(u.name||'K')[0].toUpperCase();av.style.fontSize='';
+  }
+}
+
+function updateNotifBar(){
+  const inc=S.trx.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const exp=S.trx.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  const notes=[];
+  if(exp>inc*.8) notes.push('⚠️ Pengeluaranmu sudah 80%+ dari pemasukan!');
+  notes.push('💡 Sisihkan Rp20.000 hari ini agar target tercapai');
+  notes.push(`🎉 ${S.trx.length} transaksi tercatat bulan ini`);
+  document.getElementById('notif-bar').innerHTML=notes.map(n=>`<span class="notif-item">${h(n)}</span>`).join('');
+}
+
+function navTo(page){
+  currentPage=page;
+  document.querySelectorAll('.nav-item').forEach(el=>{
+    el.classList.toggle('active',el.dataset.page===page);
+  });
+  renderPage(page);
+  document.getElementById('page-content').scrollTop=0;
+}
+
+// ═══════════════════════════════════════════════
+// RENDER PAGES
+// ═══════════════════════════════════════════════
+function renderPage(page){
+  const pc=document.getElementById('page-content');
+  if(page==='dashboard') pc.innerHTML=renderDashboard();
+  else if(page==='transactions') pc.innerHTML=renderTransactions();
+  else if(page==='budget') pc.innerHTML=renderBudget();
+  else if(page==='savings') pc.innerHTML=renderSavings();
+  else if(page==='ai') { pc.innerHTML=renderAI(); scrollChatBottom(); }
+  else if(page==='report') pc.innerHTML=renderReport();
+  else if(page==='profile') pc.innerHTML=renderProfile();
+  else if(page==='more') pc.innerHTML=renderMore();
+}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const inc=S.trx.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const exp=S.trx.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  const bal=inc-exp;
+  const savPct=inc>0?Math.round((bal/inc)*100):0;
+  const ct=catTotals(S.trx);
+  const topCats=Object.entries(ct).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const alerts=Object.entries(S.budgets).filter(([c,l])=>(ct[c]||0)>l*.8);
+
+  let html=`<div class="flex justify-between flex-center mb-12"><h2 class="f-18 fw-700">Dashboard 📊</h2></div>`;
+
+  if(alerts.length){
+    html+=`<div class="alert-box alert-amber mb-12"><div class="f-12 fw-600" style="color:#92400E;margin-bottom:6px">⚠️ Peringatan Budget</div>`;
+    alerts.forEach(([c,l])=>{const sp=ct[c]||0;html+=`<div class="f-11" style="color:#78350F">${ICONS[c]} ${h(c)}: ${fmtS(sp)} dari ${fmtS(l)} (${Math.round(sp/l*100)}%)</div>`;});
+    html+=`</div>`;
+  }
+
+  html+=`<div class="grid-2 mb-12">`;
+  [{label:'Pemasukan',val:inc,color:'var(--emerald)',bg:'var(--em-light)',icon:'💚'},{label:'Pengeluaran',val:exp,color:'var(--red)',bg:'var(--red-light)',icon:'🔴'},{label:'Sisa Saldo',val:bal,color:'var(--blue)',bg:'var(--blue-light)',icon:'💰'},{label:'% Tabungan',val:savPct+'%',color:'var(--purple)',bg:'#EDE9FE',icon:'🎯'}].forEach(c=>{
+    html+=`<div class="stat-card"><div class="stat-icon" style="background:${c.bg}">${c.icon}</div><div class="stat-label">${c.label}</div><div class="stat-val" style="color:${c.color}">${typeof c.val==='number'?fmtS(c.val):c.val}</div></div>`;
+  });
+  html+=`</div>`;
+
+  // Donut chart
+  if(topCats.length){
+    const total=topCats.reduce((a,c)=>a+c[1],0);
+    const r=55,cx=65,cy=65,sw=20;let cum=0;
+    let paths='';
+    topCats.forEach((c,i)=>{
+      const pct=c[1]/total;const s=cum;cum+=pct;
+      if(pct<0.01){return;}
+      const a1=s*2*Math.PI-Math.PI/2,a2=(s+pct)*2*Math.PI-Math.PI/2;
+      const x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1),x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);
+      const lg=pct>0.5?1:0;
+      paths+=`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${lg},1 ${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${COLORS_D[i]}" stroke-width="${sw}" fill="none" stroke-linecap="butt"/>`;
+    });
+    html+=`<div class="card mb-12"><div class="card-title">Top Kategori Pengeluaran</div><div class="donut-wrap">
+      <svg width="130" height="130" viewBox="0 0 130 130" style="flex-shrink:0">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="${sw}"/>
+        ${paths}
+        <text x="${cx}" y="${cy-5}" text-anchor="middle" font-size="9" fill="#94A3B8">Total</text>
+        <text x="${cx}" y="${cy+10}" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">${fmtS(total)}</text>
+      </svg>
+      <div class="cat-legend">${topCats.map((c,i)=>`<div class="cat-leg-item"><div class="cat-dot" style="background:${COLORS_D[i]}"></div><span style="flex:1">${h(c[0])}</span><span class="fw-600">${fmtS(c[1])}</span></div>`).join('')}</div>
+    </div></div>`;
+  }
+
+  // Savings progress
+  if(S.savings.length){
+    html+=`<div class="card mb-12"><div class="card-title">🐷 Target Tabungan</div>`;
+    S.savings.forEach(s=>{
+      const pct=Math.min(100,Math.round(s.current/s.target*100));
+      html+=`<div class="mb-12"><div class="flex justify-between mb-4"><span class="f-13 fw-600">${h(s.name)}</span><span class="f-11 text-emerald fw-600">${pct}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:var(--emerald)"></div></div>
+      <div class="flex justify-between f-10 text-gray mt-4"><span>${fmtS(s.current)}</span><span>${fmtS(s.target)}</span></div></div>`;
+    });
+    html+=`</div>`;
+  }
+
+  // Recent trx
+  const recent=[...S.trx].sort((a,b)=>b.id-a.id).slice(0,5);
+  html+=`<div class="card"><div class="card-title">Transaksi Terbaru</div>`;
+  recent.forEach(t=>{
+    html+=`<div class="trx-item">
+      <div class="trx-icon" style="background:${t.type==='income'?'var(--em-light)':'var(--red-light)'}">${ICONS[t.category]||'📦'}</div>
+      <div class="trx-body"><div class="trx-cat">${h(t.category)}</div><div class="trx-note">${h(t.note||'—')} · ${t.date}</div></div>
+      <div class="trx-amount" style="color:${t.type==='income'?'var(--emerald)':'var(--red)'}">${t.type==='income'?'+':'-'}${fmtS(t.amount)}</div>
+    </div>`;
+  });
+  html+=`</div>`;
+  return html;
+}
+
+// ── TRANSACTIONS ──
+let trxFilter='all';
+function renderTransactions(){
+  const filtered=trxFilter==='all'?S.trx:S.trx.filter(t=>t.type===trxFilter);
+  const sorted=[...filtered].sort((a,b)=>b.id-a.id);
+  let html=`<div class="flex justify-between flex-center mb-12">
+    <h2 class="f-18 fw-700">Transaksi 💸</h2>
+    <button class="btn-sm btn-emerald" onclick="openAddTrx()">+ Tambah</button>
+  </div>
+  <div class="flex gap-8 mb-12" style="flex-wrap:wrap">
+    ${['all','income','expense'].map(f=>`<button class="filter-pill${trxFilter===f?' active':''}" onclick="setTrxFilter('${f}')">${f==='all'?'Semua':f==='income'?'Pemasukan':'Pengeluaran'}</button>`).join('')}
+  </div>
+  <div class="card">`;
+  if(sorted.length===0){
+    html+=`<div style="text-align:center;padding:32px 0;color:var(--gray-mid);font-size:13px">Belum ada transaksi.<br>Ketuk "+ Tambah" untuk mulai.</div>`;
+  } else {
+    sorted.forEach(t=>{
+      html+=`<div class="trx-item">
+        <div class="trx-icon" style="background:${t.type==='income'?'var(--em-light)':'var(--red-light)'}">${ICONS[t.category]||'📦'}</div>
+        <div class="trx-body">
+          <div class="flex flex-center gap-6">
+            <span class="trx-cat">${h(t.category)}</span>
+            <span class="badge-pill" style="background:${t.type==='income'?'var(--em-light)':'var(--red-light)'};color:${t.type==='income'?'var(--em-dark)':'var(--red)'}">${t.type==='income'?'Masuk':'Keluar'}</span>
+          </div>
+          <div class="trx-note">${h(t.note||'—')} · ${t.date}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="trx-amount" style="color:${t.type==='income'?'var(--emerald)':'var(--red)'}">${t.type==='income'?'+':'-'}${fmtS(t.amount)}</div>
+          <button class="trx-del" onclick="deleteTrx(${t.id})">hapus</button>
+        </div>
+      </div>`;
+    });
+  }
+  html+=`</div>`;
+  return html;
+}
+function setTrxFilter(f){trxFilter=f;navTo('transactions');}
+function deleteTrx(id){
+  S.trx=S.trx.filter(t=>t.id!==id);
+  saveAll();updateNotifBar();renderPage('transactions');
+}
+function openAddTrx(){
+  document.getElementById('modal-body').innerHTML=`
+    <div class="modal-title">Tambah Transaksi Baru</div>
+    <div class="form-group"><label>Tanggal</label><input type="date" id="m-date" value="${new Date().toISOString().split('T')[0]}"></div>
+    <div class="form-group"><label>Jenis</label><select id="m-type" onchange="updateCatOptions()"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select></div>
+    <div class="form-group"><label>Kategori</label><select id="m-cat">${EXP_CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div class="form-group"><label>Nominal (Rp)</label><input type="number" id="m-amount" placeholder="50000" inputmode="numeric"></div>
+    <div class="form-group"><label>Catatan (opsional)</label><input type="text" id="m-note" placeholder="Keterangan transaksi..."></div>
+    <button class="btn-primary" onclick="saveTrx()" style="margin-top:8px">💾 Simpan Transaksi</button>
+  `;
+  openModal();
+}
+function updateCatOptions(){
+  const type=document.getElementById('m-type').value;
+  const cats=type==='income'?INC_CATS:EXP_CATS;
+  document.getElementById('m-cat').innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+}
+function saveTrx(){
+  const date=document.getElementById('m-date').value;
+  const type=document.getElementById('m-type').value;
+  const category=document.getElementById('m-cat').value;
+  const amount=parseInt(document.getElementById('m-amount').value);
+  const note=document.getElementById('m-note').value.trim();
+  if(!amount||isNaN(amount)) return alert('Nominal harus diisi!');
+  S.trx.push({id:S.nextId++,date,type,category,amount,note});
+  saveAll();closeModal();updateNotifBar();
+  if(currentPage==='transactions'||currentPage==='dashboard') renderPage(currentPage);
+  else navTo('transactions');
+}
+
+// ── BUDGET ──
+function renderBudget(){
+  const ct=catTotals(S.trx);
+  let html=`<h2 class="f-18 fw-700 mb-4">Budget Bulanan 🎯</h2>
+  <p class="f-12 text-gray mb-12">Ketuk nominal untuk mengubah batas budget</p>`;
+  EXP_CATS.forEach(cat=>{
+    const limit=S.budgets[cat]||0;
+    const spent=ct[cat]||0;
+    const pct=limit>0?Math.min(100,Math.round(spent/limit*100)):0;
+    const over=spent>limit;
+    const warn=pct>=80;
+    const bc=over?'var(--red)':warn?'var(--amber)':'var(--emerald)';
+    html+=`<div class="card mb-8" style="border-color:${over?'var(--red)':'#e2e8f0'}">
+      <div class="flex justify-between flex-center mb-8">
+        <div class="flex flex-center gap-8"><span style="font-size:20px">${ICONS[cat]}</span><span class="f-13 fw-600">${cat}</span></div>
+        ${over?`<span class="badge-pill" style="background:var(--red-light);color:var(--red)">MELEBIHI!</span>`:''}
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${bc}"></div></div>
+      <div class="flex justify-between mt-8">
+        <span class="f-12">${fmtS(spent)} / <span onclick="editBudget('${cat}',${limit})" style="color:var(--blue);text-decoration:underline;cursor:pointer">${fmtS(limit)}</span></span>
+        <span class="f-12 fw-600" style="color:${bc}">${pct}%</span>
+      </div>
+    </div>`;
+  });
+  return html;
+}
+function editBudget(cat,current){
+  const val=prompt(`Budget untuk ${cat} (Rp):`, current);
+  if(val!==null&&!isNaN(parseInt(val))&&parseInt(val)>=0){
+    S.budgets[cat]=parseInt(val);
+    saveAll();renderPage('budget');
+  }
+}
+
+// ── SAVINGS ──
+function renderSavings(){
+  let html=`<div class="flex justify-between flex-center mb-12">
+    <h2 class="f-18 fw-700">Target Tabungan 🐷</h2>
+    <button class="btn-sm btn-emerald" onclick="openAddSaving()">+ Target Baru</button>
+  </div>`;
+  if(S.savings.length===0){
+    html+=`<div class="card" style="text-align:center;padding:40px 20px"><div style="font-size:48px;margin-bottom:12px">🐷</div><p class="f-13 text-gray">Belum ada target tabungan.<br>Yuk tambahkan target impianmu!</p></div>`;
+  }
+  S.savings.forEach(s=>{
+    const pct=Math.min(100,Math.round(s.current/s.target*100));
+    const done=pct>=100;
+    html+=`<div class="card mb-12" style="border-color:${done?'var(--emerald)':'#e2e8f0'};position:relative">
+      ${done?'<div style="position:absolute;top:14px;right:14px;font-size:22px">🎉</div>':''}
+      <div class="f-15 fw-700 mb-4">${h(s.name)}</div>
+      ${s.deadline?`<div class="f-11 text-gray mb-12">Deadline: ${s.deadline}</div>`:'<div class="mb-12"></div>'}
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${done?'var(--emerald)':'var(--blue)'}"></div></div>
+      <div class="flex justify-between mb-12 mt-8">
+        <span class="f-12">${fmtS(s.current)}</span>
+        <span class="f-12 fw-700" style="color:${done?'var(--emerald)':'var(--blue)'}">${pct}%</span>
+        <span class="f-12">${fmtS(s.target)}</span>
+      </div>
+      ${!done?`<div class="flex gap-6" style="flex-wrap:wrap">
+        ${[10000,50000,100000,500000].map(amt=>`<button class="btn-sm" style="background:var(--em-light);color:var(--em-dark);padding:6px 12px;font-size:12px" onclick="addToSaving(${s.id},${amt})">+${fmtS(amt)}</button>`).join('')}
+        <button class="btn-sm" style="background:var(--blue-light);color:var(--blue);padding:6px 12px;font-size:12px" onclick="customAddSaving(${s.id})">Nominal Lain</button>
+      </div>`:''}
+      <button onclick="deleteSaving(${s.id})" class="f-11 text-gray mt-8" style="display:block;background:none;border:none;cursor:pointer">Hapus target</button>
+    </div>`;
+  });
+  return html;
+}
+function addToSaving(id,amt){
+  S.savings=S.savings.map(s=>s.id===id?{...s,current:Math.min(s.target,s.current+amt)}:s);
+  saveAll();renderPage('savings');
+}
+function customAddSaving(id){
+  const val=prompt('Masukkan nominal yang ingin ditambahkan (Rp):');
+  if(val&&!isNaN(parseInt(val))&&parseInt(val)>0){addToSaving(id,parseInt(val));}
+}
+function deleteSaving(id){
+  if(confirm('Hapus target tabungan ini?')){S.savings=S.savings.filter(s=>s.id!==id);saveAll();renderPage('savings');}
+}
+function openAddSaving(){
+  document.getElementById('modal-body').innerHTML=`
+    <div class="modal-title">Target Tabungan Baru 🐷</div>
+    <div class="form-group"><label>Nama Target</label><input type="text" id="s-name" placeholder="Contoh: Laptop Baru"></div>
+    <div class="form-group"><label>Target Nominal (Rp)</label><input type="number" id="s-target" placeholder="5000000" inputmode="numeric"></div>
+    <div class="form-group"><label>Sudah Terkumpul (Rp)</label><input type="number" id="s-current" placeholder="0" inputmode="numeric"></div>
+    <div class="form-group"><label>Deadline</label><input type="date" id="s-deadline"></div>
+    <button class="btn-primary" onclick="saveSaving()" style="margin-top:8px">💾 Simpan Target</button>
+  `;
+  openModal();
+}
+function saveSaving(){
+  const name=document.getElementById('s-name').value.trim();
+  const target=parseInt(document.getElementById('s-target').value);
+  const current=parseInt(document.getElementById('s-current').value)||0;
+  const deadline=document.getElementById('s-deadline').value;
+  if(!name||!target||isNaN(target)) return alert('Nama dan target wajib diisi!');
+  S.savings.push({id:Date.now(),name,target,current,deadline});
+  saveAll();closeModal();renderPage('savings');
+}
+
+// ── AI ADVISOR ──
+let aiLoading=false;
+function renderAI(){
+  return `<h2 class="f-18 fw-700 mb-12">AI Financial Advisor 🤖</h2>
+  <div class="chat-wrap" id="chat-wrap">
+    <div class="chat-msgs" id="chat-msgs">${chatMessages.map(renderMsg).join('')}</div>
+    <div class="chat-quick" id="chat-quick">
+      ${['Analisis keuanganku 📊','Tips hemat anak kost 💡','Deteksi pemborosanku 🔍','Pujian jika keuanganku baik 🌟'].map(q=>`<button class="quick-btn" onclick="askAI('${q}')">${q}</button>`).join('')}
+    </div>
+    <div class="chat-input-row">
+      <input id="chat-input" type="text" placeholder="Tanya soal keuanganmu..." onkeydown="if(event.key==='Enter')sendAI()">
+      <button onclick="sendAI()" id="send-btn">Kirim</button>
+    </div>
+  </div>`;
+}
+function renderMsg(m){
+  return `<div class="msg-row ${m.role==='user'?'user':''}">
+    <div class="msg-avatar" style="background:${m.role==='user'?'var(--blue)':'var(--emerald)'}">${m.role==='user'?'U':'AI'}</div>
+    <div class="msg-bubble ${m.role}">${escMsg(m.content)}</div>
+  </div>`;
+}
+function escMsg(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+function scrollChatBottom(){
+  setTimeout(()=>{const el=document.getElementById('chat-msgs');if(el)el.scrollTop=el.scrollHeight;},100);
+}
+function buildAIContext(){
+  const inc=S.trx.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const exp=S.trx.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  const bal=inc-exp;
+  const ct=catTotals(S.trx);
+  const top=Object.entries(ct).sort((a,b)=>b[1]-a[1])[0];
+  const over=Object.entries(S.budgets).filter(([c,l])=>(ct[c]||0)>l).map(([c])=>c);
+  const sav=S.savings.map(s=>`${s.name}:${Math.round(s.current/s.target*100)}%`).join(', ');
+  return `Pemasukan:Rp${inc.toLocaleString('id-ID')}, Pengeluaran:Rp${exp.toLocaleString('id-ID')}, Saldo:Rp${bal.toLocaleString('id-ID')}, Pengeluaran terbesar:${top?top[0]+' Rp'+top[1].toLocaleString('id-ID'):'-'}, Budget jebol:${over.join(',')||'tidak ada'}, Target tabungan:${sav||'-'}, Detail:${Object.entries(ct).map(([k,v])=>k+':Rp'+v.toLocaleString('id-ID')).join(', ')}`;
+}
+async function askAI(q){
+  if(aiLoading) return;
+  const inp=document.getElementById('chat-input');
+  if(inp) inp.value='';
+  chatMessages.push({role:'user',content:q});
+  aiLoading=true;
+  const msgs=document.getElementById('chat-msgs');
+  if(msgs){msgs.innerHTML=chatMessages.map(renderMsg).join('')+'<div class="msg-row"><div class="msg-avatar" style="background:var(--emerald)">AI</div><div class="msg-bubble ai">Sedang menganalisis... ⏳</div></div>';msgs.scrollTop=msgs.scrollHeight;}
+  try{
+    const ctx=buildAIContext();
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:1000,
+        system:`Kamu adalah AI Financial Advisor untuk AASmartWallet, asisten keuangan anak kost Indonesia. Beri analisis, saran, dan motivasi yang relevan, spesifik, dan praktis dalam Bahasa Indonesia yang ramah. Gunakan emoji secukupnya. Data: ${ctx}`,
+        messages:chatMessages.slice(-8)
+      })
+    });
+    const data=await resp.json();
+    const reply=data.content?.map(c=>c.text||'').join('')||'Maaf, tidak bisa mendapat respons.';
+    chatMessages.push({role:'assistant',content:reply});
+  } catch(e){
+    chatMessages.push({role:'assistant',content:'Maaf, terjadi error. Pastikan koneksi internet aktif dan coba lagi! 🙏'});
+  }
+  aiLoading=false;
+  if(msgs){msgs.innerHTML=chatMessages.map(renderMsg).join('');msgs.scrollTop=msgs.scrollHeight;}
+}
+function sendAI(){
+  const inp=document.getElementById('chat-input');
+  const q=(inp&&inp.value.trim())||'';
+  if(q) askAI(q);
+}
+
+// ── REPORT ──
+function renderReport(){
+  const inc=S.trx.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const exp=S.trx.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  const ct=catTotals(S.trx);
+  let html=`<h2 class="f-18 fw-700 mb-12">Laporan Keuangan 📈</h2>
+  <div class="grid-2 mb-12">
+    <div class="stat-card"><div class="stat-label">Total Pemasukan</div><div class="stat-val text-emerald">${fmtS(inc)}</div></div>
+    <div class="stat-card"><div class="stat-label">Total Pengeluaran</div><div class="stat-val text-red">${fmtS(exp)}</div></div>
+    <div class="stat-card"><div class="stat-label">Net Balance</div><div class="stat-val text-blue">${fmtS(inc-exp)}</div></div>
+    <div class="stat-card"><div class="stat-label">% Tabungan</div><div class="stat-val" style="color:var(--purple)">${inc>0?Math.round(((inc-exp)/inc)*100):0}%</div></div>
+  </div>`;
+  if(Object.keys(ct).length){
+    html+=`<div class="card mb-12"><div class="card-title">Pengeluaran per Kategori</div>`;
+    Object.entries(ct).sort((a,b)=>b[1]-a[1]).forEach(([cat,val],i)=>{
+      html+=`<div class="flex flex-center gap-10 mb-8">
+        <span style="font-size:16px;flex-shrink:0">${ICONS[cat]}</span>
+        <span class="f-12" style="flex:1">${cat}</span>
+        <div style="flex:2;background:#E2E8F0;border-radius:99px;height:6px">
+          <div style="width:${exp>0?Math.round(val/exp*100):0}%;height:100%;background:${COLORS_D[i%COLORS_D.length]};border-radius:99px"></div>
+        </div>
+        <span class="f-12 fw-600" style="min-width:64px;text-align:right">${fmtS(val)}</span>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+  const sorted=[...S.trx].sort((a,b)=>b.id-a.id);
+  html+=`<div class="card"><div class="card-title">Riwayat Transaksi</div>`;
+  sorted.forEach(t=>{
+    html+=`<div class="trx-item">
+      <div class="trx-icon" style="background:${t.type==='income'?'var(--em-light)':'var(--red-light)'}">${ICONS[t.category]||'📦'}</div>
+      <div class="trx-body"><div class="trx-cat">${h(t.category)}</div><div class="trx-note">${h(t.note||'—')} · ${t.date}</div></div>
+      <div class="trx-amount" style="color:${t.type==='income'?'var(--emerald)':'var(--red)'}">${t.type==='income'?'+':'-'}${fmtS(t.amount)}</div>
+    </div>`;
+  });
+  html+=`</div>`;
+  return html;
+}
+
+// ── PROFILE ──
+function renderProfile(){
+  const u=S.user;
+  const inc=S.trx.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const exp=S.trx.filter(t=>t.type==='expense').reduce((a,t)=>a+t.amount,0);
+  const bal=inc-exp;
+  const savPct=inc>0?Math.round((bal/inc)*100):0;
+  const ct=catTotals(S.trx);
+  const budOver=Object.entries(S.budgets).some(([c,l])=>(ct[c]||0)>l);
+  const BADGES=[
+    {id:'first',icon:'🌱',label:'Pemula Hemat',desc:'Catat transaksi pertama',ok:S.trx.length>=1},
+    {id:'cons',icon:'🔥',label:'Konsisten',desc:'10+ transaksi tercatat',ok:S.trx.length>=10},
+    {id:'saver',icon:'💎',label:'Super Saver',desc:'Tabung 30%+ dari pemasukan',ok:savPct>=30},
+    {id:'budget',icon:'🏆',label:'Budget Master',desc:'Tidak ada budget yang jebol',ok:!budOver},
+    {id:'goal',icon:'🎯',label:'Goal Getter',desc:'Punya 2+ target tabungan',ok:S.savings.length>=2},
+  ];
+  const earned=BADGES.filter(b=>b.ok).length;
+  const initials=(u.name||'K').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  let avatarHtml='';
+  if(u.avatar&&u.avatar.startsWith('data:')) avatarHtml=`<img src="${u.avatar}" alt="avatar" style="width:100%;height:100%;object-fit:cover">`;
+  else if(u.avatar) avatarHtml=`<span style="font-size:36px">${u.avatar}</span>`;
+  else avatarHtml=`<span>${initials}</span>`;
+  const score=savPct>=30?'A ⭐':savPct>=20?'B 👍':savPct>=10?'C 😐':'D ⚠️';
+  const scoreTxt=savPct>=30?'Keuangan sangat sehat!':savPct>=20?'Lumayan bagus, pertahankan!':savPct>=10?'Perlu ditingkatkan lagi':'Hati-hati, keuanganmu kritis!';
+  const scoreColor=savPct>=30?'var(--emerald)':savPct>=20?'var(--em-dark)':savPct>=10?'var(--amber)':'var(--red)';
+
+  return `
+  <div class="profile-hero mb-16">
+    <div class="flex justify-between flex-center">
+      <span class="f-12" style="color:rgba(255,255,255,.6)">Profil Saya</span>
+      <button class="btn-sm" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);font-size:12px" onclick="openEditProfile()">✏️ Edit Profil</button>
+    </div>
+  </div>
+  <div class="profile-card">
+    <div class="flex flex-center gap-12 mb-12">
+      <div style="position:relative;flex-shrink:0">
+        <div class="avatar-big">${avatarHtml}</div>
+      </div>
+      <div style="flex:1">
+        <div class="f-20 fw-700 mb-4">${h(u.name||'Kost Student')}</div>
+        ${u.motto?`<div class="f-12 text-gray" style="font-style:italic">"${h(u.motto)}"</div>`:''}
+        <div class="flex gap-12 mt-8">
+          <div style="text-align:center"><div class="f-18 fw-700">${S.trx.length}</div><div class="f-10 text-gray">Transaksi</div></div>
+          <div style="text-align:center"><div class="f-18 fw-700">${S.savings.length}</div><div class="f-10 text-gray">Target</div></div>
+          <div style="text-align:center"><div class="f-18 fw-700">${earned}</div><div class="f-10 text-gray">Badge</div></div>
+        </div>
+      </div>
+    </div>
+    ${u.bio?`<div class="f-13 mb-12" style="color:var(--gray-dark);line-height:1.7;border-top:1px solid var(--gray);padding-top:12px">${h(u.bio)}</div>`:''}
+    <div class="grid-2 gap-8">
+      ${u.kampus?`<div class="flex flex-center gap-8" style="background:var(--gray);border-radius:8px;padding:10px"><span>🏫</span><span class="f-12">${h(u.kampus)}</span></div>`:''}
+      ${u.kota?`<div class="flex flex-center gap-8" style="background:var(--gray);border-radius:8px;padding:10px"><span>📍</span><span class="f-12">${h(u.kota)}</span></div>`:''}
+    </div>
+    <div class="health-score mt-12">
+      <div class="f-11 text-gray mb-4">Financial Health Score</div>
+      <div class="f-22 fw-700" style="color:${scoreColor}">${score}</div>
+      <div class="f-11 text-gray mt-4">${scoreTxt}</div>
+    </div>
+  </div>
+  <div class="card mb-12">
+    <div class="card-title">📊 Ringkasan Keuangan</div>
+    ${[['Total Pemasukan',fmtS(inc),'var(--emerald)'],['Total Pengeluaran',fmtS(exp),'var(--red)'],['Sisa Saldo',fmtS(bal),'var(--blue)'],['% Tabungan',savPct+'%','var(--purple)']].map(([l,v,c])=>`<div class="flex justify-between flex-center" style="padding:8px 0;border-bottom:1px solid var(--gray)"><span class="f-12 text-gray">${l}</span><span class="f-13 fw-700" style="color:${c}">${v}</span></div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="card-title">🏅 Badge & Pencapaian</div>
+    ${BADGES.map(b=>`<div class="badge-row ${b.ok?'earned':''}">
+      <span style="font-size:24px;flex-shrink:0">${b.icon}</span>
+      <div style="flex:1"><div class="f-12 fw-600" style="color:${b.ok?'var(--navy)':'var(--gray-mid)'}">${b.label}</div><div class="f-10 text-gray">${b.desc}</div></div>
+      ${b.ok?`<span class="badge-pill" style="background:var(--emerald);color:#fff;flex-shrink:0">✓</span>`:`<span class="f-18">🔒</span>`}
+    </div>`).join('')}
+  </div>`;
+}
+
+function openEditProfile(){
+  const u=S.user;
+  const initials=(u.name||'K').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const EMOJIS=['😊','😎','🤓','🦸','🧑‍💻','👩‍🎓','🧑‍🎓','🦊','🐼','🐨','🦁','🐯'];
+  let avatarPreview=u.avatar;
+  document.getElementById('modal-body').innerHTML=`
+    <div class="modal-title">Edit Profil ✏️</div>
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="position:relative;display:inline-block">
+        <div id="ep-avatar" class="avatar-big" style="margin:0 auto;width:80px;height:80px;font-size:${u.avatar&&!u.avatar.startsWith('data:')?'36px':'28px'}">${u.avatar&&u.avatar.startsWith('data:')?`<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover">`:(u.avatar||initials)}</div>
+        <div style="position:absolute;bottom:0;right:0;display:flex;gap:4px">
+          <label style="width:28px;height:28px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:#fff">
+            📷<input type="file" accept="image/*" onchange="previewAvatar(this)" style="display:none">
+          </label>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+        ${EMOJIS.map(e=>`<button onclick="setEmojiAvatar('${e}')" style="font-size:24px;background:none;border:1px solid var(--gray);border-radius:8px;padding:4px 8px;cursor:pointer">${e}</button>`).join('')}
+      </div>
+    </div>
+    <div class="form-group"><label>Nama Lengkap</label><input type="text" id="ep-name" value="${h(u.name||'')}"></div>
+    <div class="form-group"><label>Bio / Tentang Aku</label><textarea id="ep-bio" rows="3" style="resize:vertical">${h(u.bio||'')}</textarea></div>
+    <div class="form-group"><label>Motto Hidup 💪</label><input type="text" id="ep-motto" value="${h(u.motto||'')}" placeholder='contoh: "Hemat hari ini, kaya masa depan!"'></div>
+    <div class="grid-2 gap-8 mb-12">
+      <div class="form-group" style="margin-bottom:0"><label>🏫 Kampus</label><input type="text" id="ep-kampus" value="${h(u.kampus||'')}" placeholder="Nama kampusmu"></div>
+      <div class="form-group" style="margin-bottom:0"><label>📍 Kota</label><input type="text" id="ep-kota" value="${h(u.kota||'')}" placeholder="Kota domisili"></div>
+    </div>
+    <button class="btn-primary" onclick="saveProfile()">💾 Simpan Perubahan</button>
+  `;
+  openModal();
+}
+function previewAvatar(input){
+  const file=input.files[0];if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const av=document.getElementById('ep-avatar');
+    av.innerHTML=`<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover">`;
+    av.dataset.avatarData=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function setEmojiAvatar(emoji){
+  const av=document.getElementById('ep-avatar');
+  av.innerHTML=emoji;av.style.fontSize='36px';av.dataset.avatarEmoji=emoji;delete av.dataset.avatarData;
+}
+function saveProfile(){
+  const av=document.getElementById('ep-avatar');
+  let avatarVal=null;
+  if(av.dataset.avatarData) avatarVal=av.dataset.avatarData;
+  else if(av.dataset.avatarEmoji) avatarVal=av.dataset.avatarEmoji;
+  else avatarVal=S.user.avatar;
+  S.user={...S.user,
+    name:document.getElementById('ep-name').value.trim()||S.user.name,
+    bio:document.getElementById('ep-bio').value.trim(),
+    motto:document.getElementById('ep-motto').value.trim(),
+    kampus:document.getElementById('ep-kampus').value.trim(),
+    kota:document.getElementById('ep-kota').value.trim(),
+    avatar:avatarVal
+  };
+  saveUser();updateTopbar();closeModal();renderPage('profile');
+}
+
+// ── MORE MENU ──
+function renderMore(){
+  return `<h2 class="f-18 fw-700 mb-16">Menu Lainnya ☰</h2>
+  <div class="card mb-12">
+    <div class="card-title">Laporan & Data</div>
+    <div onclick="navTo('report')" class="flex flex-center gap-12" style="padding:12px 0;cursor:pointer;border-bottom:1px solid var(--gray)"><span style="font-size:22px">📈</span><span class="f-14">Laporan Keuangan</span><span class="text-gray f-16" style="margin-left:auto">›</span></div>
+    <div onclick="navTo('profile')" class="flex flex-center gap-12" style="padding:12px 0;cursor:pointer"><span style="font-size:22px">👤</span><span class="f-14">Profil Saya</span><span class="text-gray f-16" style="margin-left:auto">›</span></div>
+  </div>
+  <div class="card mb-12">
+    <div class="card-title">Pengaturan</div>
+    <div onclick="openResetModal()" class="flex flex-center gap-12" style="padding:12px 0;cursor:pointer;border-bottom:1px solid var(--gray)"><span style="font-size:22px">🔄</span><span class="f-14">Reset Bulan Ini</span><span class="text-gray f-16" style="margin-left:auto">›</span></div>
+    <div onclick="installPWA()" class="flex flex-center gap-12" style="padding:12px 0;cursor:pointer;border-bottom:1px solid var(--gray)"><span style="font-size:22px">📲</span><span class="f-14">Install ke HP</span><span class="text-gray f-16" style="margin-left:auto">›</span></div>
+    <div onclick="logout()" class="flex flex-center gap-12" style="padding:12px 0;cursor:pointer"><span style="font-size:22px">🚪</span><span class="f-14 text-red">Keluar</span><span class="text-gray f-16" style="margin-left:auto">›</span></div>
+  </div>
+  <div class="card" style="background:linear-gradient(135deg,var(--navy),#1E3A5F);border:none">
+    <div class="f-13 fw-600 mb-4" style="color:#fff">💼 AASmartWallet</div>
+    <div class="f-11" style="color:rgba(255,255,255,.6)">Smart Financial Assistant for Kost Students<br>v1.0.0 · Made with ❤️ in Indonesia</div>
+  </div>`;
+}
+
+function openResetModal(){
+  document.getElementById('modal-body').innerHTML=`
+    <div style="text-align:center">
+      <div style="font-size:52px;margin-bottom:12px">🔄</div>
+      <div class="modal-title" style="text-align:center">Reset Pencatatan Bulan Ini?</div>
+      <p class="f-13 mb-12" style="color:var(--gray-dark);line-height:1.7">Semua transaksi akan dihapus dan budget dikembalikan ke default. Target tabungan <strong>tidak</strong> terpengaruh.</p>
+      <div class="alert-box alert-amber mb-16"><p class="f-12" style="color:#92400E">⚠️ Tindakan ini tidak bisa dibatalkan!</p></div>
+      <div class="flex gap-10">
+        <button class="btn-sm btn-gray" style="flex:1;padding:13px" onclick="closeModal()">Batal</button>
+        <button class="btn-sm btn-red" style="flex:1;padding:13px" onclick="doReset()">Ya, Reset</button>
+      </div>
+    </div>`;
+  openModal();
+}
+function doReset(){
+  S.trx=[];S.budgets={...DEF_BUDGETS};
+  saveAll();closeModal();updateNotifBar();
+  navTo('dashboard');
+}
+
+// ── MODAL ──
+function openModal(){document.getElementById('modal-overlay').classList.remove('hidden');}
+function closeModal(){document.getElementById('modal-overlay').classList.add('hidden');}
+function closeModal(e){if(!e||e.target===document.getElementById('modal-overlay'))document.getElementById('modal-overlay').classList.add('hidden');}
+
+// ── PWA INSTALL ──
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+function installPWA(){
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;});}
+  else{
+    alert('📱 Cara install AASmartWallet:\n\n1. Buka di Chrome/Samsung Browser\n2. Ketuk menu ⋮ di pojok kanan atas\n3. Pilih "Add to Home Screen" atau "Install App"\n4. Ketuk "Install" / "Tambahkan"\n\nSetelah itu, AASmartWallet muncul di layar utama HP-mu seperti aplikasi biasa! 🚀');
+  }
+}
+
+// ── LOGOUT ──
+function logout(){
+  if(confirm('Yakin ingin keluar?')){
+    document.getElementById('app-screen').classList.remove('active');
+    document.getElementById('login-screen').classList.add('active');
+    document.getElementById('inp-email').value='';
+    document.getElementById('inp-pass').value='';
+  }
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  // Inject PWA manifest
+  const manifest={name:'AASmartWallet',short_name:'AASmartWallet',description:'Smart Financial Assistant for Kost Students',start_url:'.',display:'standalone',background_color:'#0F172A',theme_color:'#0F172A',orientation:'portrait',icons:[{src:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" fill="%230F172A" rx="40"/><text x="96" y="130" text-anchor="middle" font-size="110">💼</text></svg>',sizes:'192x192',type:'image/svg+xml'},{src:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="%230F172A" rx="80"/><text x="256" y="350" text-anchor="middle" font-size="300">💼</text></svg>',sizes:'512x512',type:'image/svg+xml',purpose:'any maskable'}]};
+  const blob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
+  document.getElementById('manifest-placeholder').href=URL.createObjectURL(blob);
+
+  // Register service worker
+  if('serviceWorker' in navigator){
+    const swCode=`
+const CACHE='aasw-v1';
+const ASSETS=['.'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
+self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('.')))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
+`;
+    const swBlob=new Blob([swCode],{type:'application/javascript'});
+    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(()=>{});
+  }
+
+  // Splash → app or login
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('hide');
+    setTimeout(()=>document.getElementById('splash').style.display='none',400);
+    if(S.user){launchApp();}
+    else{document.getElementById('login-screen').classList.add('active');}
+  },1800);
+});
+</script>
+</body>
+</html>
